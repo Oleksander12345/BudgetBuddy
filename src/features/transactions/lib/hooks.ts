@@ -8,13 +8,7 @@ import {
 } from "../api/client";
 import type { TransactionResponse } from "@/features/dashboard/model/types";
 import type { ApiError } from "@/shared/types/api/errors";
-
-type TxFilters = {
-  q?: string;
-  category?: string | null;
-  range?: string | null;
-  limit?: number;
-};
+import { TxFilters } from "../model/types";
 
 function normalizeCategory(category?: string | null) {
   if (!category || category === "All") return undefined;

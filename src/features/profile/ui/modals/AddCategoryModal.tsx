@@ -3,24 +3,19 @@
 import * as React from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
+import { AddCategoryProps } from "../../model/types";
 
-type NewCategoryPayload = {
-  name: string;
-  kind: "INCOME" | "EXPENSE";
-};
 
-type Props = {
-  open: boolean;
-  onClose: () => void;
-  // ← оце ми повертаємо
-  onSave?: (payload: NewCategoryPayload) => void;
-};
-
-export default function AddCategoryModal({ open, onClose, onSave }: Props) {
+export default function AddCategoryModal({
+  open,
+  onClose,
+  onSave,
+  isSubmitting,
+  errorMessage,
+}: AddCategoryProps) {
   const [mounted, setMounted] = React.useState(false);
   React.useEffect(() => setMounted(true), []);
 
-  // esc
   React.useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -53,13 +48,14 @@ export default function AddCategoryModal({ open, onClose, onSave }: Props) {
 
   if (!open || !mounted) return null;
 
-  const submit: React.FormEventHandler<HTMLFormElement> = (e) => {
+  const submit: React.FormEventHandler<HTMLFormElement> = async (e) => {
     e.preventDefault();
     const trimmed = name.trim();
-    if (!trimmed) return;
-    // віддаємо назовні
-    onSave?.({ name: trimmed, kind });
-    onClose();
+    if (!trimmed || !onSave || isSubmitting) return;
+
+    await onSave({ name: trimmed, kind });
+    // ⚠️ НЕ закриваємо тут модалку — це робить контейнер після успішного mutateAsync
+    // onClose();
   };
 
   const content = (
@@ -103,54 +99,68 @@ export default function AddCategoryModal({ open, onClose, onSave }: Props) {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Напр. Продукти"
-              className="h-11 w-full rounded-xl border border-white/10 bg-white/5 px-3 text-white outline-none ring-1 ring-transparent placeholder:text-white/30 focus:border-white/20 focus:ring-white/10"
+              disabled={isSubmitting}
+              className="h-11 w-full rounded-xl border border-white/10 bg-white/5 px-3 text-white outline-none ring-1 ring-transparent placeholder:text-white/30 focus:border-white/20 focus:ring-white/10 disabled:opacity-60"
             />
           </div>
 
           <div className="space-y-2">
-            <label className="block text-sm font-medium text-white/70">Тип</label>
+            <label className="block text-sm font-medium text-white/70">
+              Тип
+            </label>
             <div className="flex gap-2">
               <button
                 type="button"
-                onClick={() => setKind("EXPENSE")}
+                onClick={() => !isSubmitting && setKind("EXPENSE")}
                 className={[
                   "flex-1 rounded-xl border px-3 py-2 text-sm font-medium transition",
                   kind === "EXPENSE"
                     ? "border-red-400/60 bg-red-500/10 text-white"
                     : "border-white/10 bg-white/2 text-white/60 hover:bg-white/5",
+                  isSubmitting ? "opacity-60 cursor-not-allowed" : "",
                 ].join(" ")}
+                disabled={isSubmitting}
               >
                 Витрата
               </button>
               <button
                 type="button"
-                onClick={() => setKind("INCOME")}
+                onClick={() => !isSubmitting && setKind("INCOME")}
                 className={[
                   "flex-1 rounded-xl border px-3 py-2 text-sm font-medium transition",
                   kind === "INCOME"
                     ? "border-emerald-400/60 bg-emerald-500/10 text-white"
                     : "border-white/10 bg-white/2 text-white/60 hover:bg-white/5",
+                  isSubmitting ? "opacity-60 cursor-not-allowed" : "",
                 ].join(" ")}
+                disabled={isSubmitting}
               >
                 Дохід
               </button>
             </div>
           </div>
 
+          {errorMessage && (
+            <p className="text-sm text-red-400">
+              {errorMessage}
+            </p>
+          )}
+
           <div className="flex items-center justify-end gap-3 pt-2">
             <button
               type="button"
               onClick={onClose}
-              className="h-10 rounded-xl border border-white/10 bg-white/3 px-4 text-sm font-semibold text-white/80 hover:bg-white/8"
+              disabled={isSubmitting}
+              className="h-10 rounded-xl border border-white/10 bg-white/3 px-4 text-sm font-semibold text-white/80 hover:bg-white/8 disabled:cursor-not-allowed disabled:opacity-60"
             >
               Скасувати
             </button>
             <button
               type="submit"
-              disabled={!name.trim()}
+              disabled={!name.trim() || isSubmitting}
               className="h-10 rounded-xl bg-emerald-500 px-5 text-sm font-semibold text-black/90 hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              Зберегти
+              {isSubmitting ? "Зберігаємо..." : "Зберегти"}
             </button>
           </div>
         </form>

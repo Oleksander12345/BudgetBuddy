@@ -5,22 +5,14 @@ import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { prisma } from "@/shared/db/prisma";
 import { verifyAuthToken } from "@/shared/auth/jwt";
-import { z } from "zod";
 import { PrismaClientKnownRequestError } from "@prisma/client/runtime/library";
-
+import { categorySchema } from "@/features/profile/model/schema";
 // локальна перевірка на унікальний конфлікт
 function isPrismaUniqueError(
   err: unknown
 ): err is PrismaClientKnownRequestError & { code: "P2002" } {
   return err instanceof PrismaClientKnownRequestError && err.code === "P2002";
 }
-
-// фронт у тебе шле name + type, але в схемі prisma Category поля type нема,
-// тому type ми приймемо, але ігноруємо
-const categorySchema = z.object({
-  name: z.string().min(2, "Category name is too short"),
-  type: z.enum(["INCOME", "EXPENSE"]).optional(),
-});
 
 export async function POST(req: NextRequest): Promise<NextResponse> {
   // 1. auth

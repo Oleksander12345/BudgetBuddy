@@ -57,7 +57,8 @@ export default function IncomeModal({ open, onClose }: Props) {
   if (!open || !mounted) return null;
 
   const onSubmit = makeIncomeOnSubmit(mutateAsync, setError, () => {
-    console.log('transucction was added successfully')
+    console.log('transucction was added successfully');
+    onClose();
   })
 
 
@@ -149,7 +150,7 @@ export default function IncomeModal({ open, onClose }: Props) {
               type="submit"
               className="h-12 shrink-0 rounded-xl bg-emerald-500 px-6 text-base font-semibold hover:brightness-95 focus:outline-none focus:ring-2 focus:ring-green-400"
             >
-              Add expense
+              Add income
             </button>
           </div>
         </form>

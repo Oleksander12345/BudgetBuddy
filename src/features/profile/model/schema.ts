@@ -1,7 +1,6 @@
 // src/features/profile/model/schema.ts
 import { z } from "zod";
 
-// зміна паролю
 export const changePasswordSchema = z
   .object({
     currentPassword: z.string().min(8, "Password must be at least 8 characters"),
@@ -21,3 +20,8 @@ export const addCategorySchema = z.object({
   type: z.enum(["INCOME", "EXPENSE"]),
 });
 export type AddCategoryFormValues = z.infer<typeof addCategorySchema>;
+
+export const categorySchema = z.object({
+  name: z.string().min(2, "Category name is too short"),
+  type: z.enum(["INCOME", "EXPENSE"]).optional(),
+});

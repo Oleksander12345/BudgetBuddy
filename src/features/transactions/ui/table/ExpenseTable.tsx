@@ -1,11 +1,7 @@
 "use client";
 
 import * as React from "react";
-import type { TransactionResponse } from "@/features/dashboard/model/types";
-
-type Props = {
-  rows: TransactionResponse[];
-};
+import { ExpenseTableProps } from "../../model/types";
 
 function formatDate(iso: string) {
   const d = new Date(iso);
@@ -25,7 +21,7 @@ function formatMoney(val: string | number) {
   });
 }
 
-export default function ExpenseTable({ rows }: Props) {
+export default function ExpenseTable({ rows }: ExpenseTableProps) {
   return (
     <section className="rounded-2xl border border-white/10 bg-[linear-gradient(180deg,#0b0d10_0%,#0b0d10_85%,#0a0c0f_100%)] p-4 text-white/90 shadow-lg">
       <h2 className="mb-3 text-lg font-semibold text-white">Expenses</h2>

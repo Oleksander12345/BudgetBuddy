@@ -22,9 +22,9 @@ function buildQuery(params: Record<string, string | number | undefined>) {
 async function fetchTransactions(
   type: "INCOME" | "EXPENSE",
   opts?: {
-    q?: string;           // пошук по опису
-    category?: string;    // назва категорії
-    range?: string;       // типу "this-month"
+    q?: string;
+    category?: string;
+    range?: string;
     limit?: number;
     signal?: AbortSignal;
   }

@@ -1,16 +1,23 @@
 // src/features/profile/api/client.ts
-import type {
-  ChangeFormValues,
-  AddCategoryFormValues,
-} from "../model/schema";
+import { changePasswordSchema, addCategorySchema, ChangeFormValues, AddCategoryFormValues } from "../model/schema";
 import type { ApiError, FieldErrors } from "@/shared/types/api/errors";
 import { isRecord, hasKey, isString } from "@/shared/lib/type-guards";
 
-// ================== CHANGE PASSWORD ==================
 export async function changePassword(
   payload: ChangeFormValues,
   opts?: { signal?: AbortSignal }
 ): Promise<{ success: true }> {
+  const parsed = changePasswordSchema.safeParse(payload);
+  if (!parsed.success) {
+    const issue = parsed.error.issues[0];
+    const where = issue?.path?.length ? issue.path.join(".") : "root";
+    const err = new Error(
+      `Invalid payload at ${where}: ${issue?.message}`
+    ) as ApiError;
+    err.status = 400;
+    err.fieldErrors = parsed.error.flatten().fieldErrors;
+    throw err;
+  }
   const res = await fetch("/api/profile/change-password", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -24,7 +31,7 @@ export async function changePassword(
     try {
       body = await res.json();
     } catch {
-      /* ignore */
+      /* empty */
     }
 
     let message = `Change password failed with status ${res.status}`;
@@ -49,11 +56,21 @@ export async function changePassword(
   return { success: true };
 }
 
-// ================== ADD CATEGORY ==================
 export async function addCategory(
   payload: AddCategoryFormValues,
   opts?: { signal?: AbortSignal }
 ): Promise<{ id: string; name: string; type: "INCOME" | "EXPENSE" }> {
+  const parsed = addCategorySchema.safeParse(payload);
+  if (!parsed.success) {
+    const issue = parsed.error.issues[0];
+    const where = issue?.path?.length ? issue.path.join(".") : "root";
+    const err = new Error(
+      `Invalid payload at ${where}: ${issue?.message}`
+    ) as ApiError;
+    err.status = 400;
+    err.fieldErrors = parsed.error.flatten().fieldErrors;
+    throw err;
+  }
   const res = await fetch("/api/categories", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -77,11 +94,9 @@ export async function addCategory(
   };
 }
 
-// ================== GET CATEGORIES ==================
-// щоб діаграма/селект мали, що показувати
-export async function getCategories(
-  opts?: { signal?: AbortSignal }
-): Promise<Array<{ id: string; name: string; type: "INCOME" | "EXPENSE" }>> {
+export async function getCategories(opts?: {
+  signal?: AbortSignal;
+}): Promise<Array<{ id: string; name: string; type: "INCOME" | "EXPENSE" }>> {
   const res = await fetch("/api/categories", {
     method: "GET",
     headers: { "Content-Type": "application/json" },

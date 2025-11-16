@@ -58,6 +58,7 @@ export default function ExpenseModal({ open, onClose }: Props) {
 
   const onSubmit = makeExpenseOnSubmit(mutateAsync, setError, () => {
       console.log('transucction was added successfully')
+      onClose();
     })
 
   const content = (
